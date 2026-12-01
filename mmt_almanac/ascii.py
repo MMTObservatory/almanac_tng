@@ -8,7 +8,7 @@ import importlib.resources
 from astropy.time import Time
 import astropy.units as u
 
-from .almanac import nightly_almanac, monthly_almanac, TZ, HORIZONS
+from .almanac import nightly_almanac, monthly_almanac, to_datetime, TZ, HORIZONS
 
 
 HM_STR = "%-H %M"
@@ -51,11 +51,11 @@ def ascii_night(almanac=nightly_almanac()):
     """
     date_str = almanac['MST'].strftime("%b %d")
 
-    tset_str = nearest_minute(almanac['Sunset'].to_datetime(timezone=TZ)).strftime(HM_STR)
+    tset_str = nearest_minute(to_datetime(almanac['Sunset'], timezone=TZ)).strftime(HM_STR)
 
     eve_str = ""
     for h in HORIZONS.keys():
-        eve_str += nearest_minute(almanac[f"Eve {h}"].to_datetime(timezone=TZ)).strftime(HM_STR)
+        eve_str += nearest_minute(to_datetime(almanac[f"Eve {h}"], timezone=TZ)).strftime(HM_STR)
         eve_str += "   "
 
     ra3_west_str = "{:02d} {:02d}".format(int(almanac['RA 3 Hr West'].hms.h), int(almanac['RA 3 Hr West'].hms.m))
@@ -68,20 +68,20 @@ def ascii_night(almanac=nightly_almanac()):
     keys = list(HORIZONS.keys())
     keys.reverse()
     for h in keys:
-        morn_str += nearest_minute(almanac[f"Morn {h}"].to_datetime(timezone=TZ)).strftime(HM_STR)
+        morn_str += nearest_minute(to_datetime(almanac[f"Morn {h}"], timezone=TZ)).strftime(HM_STR)
         morn_str += "   "
 
-    trise_str = nearest_minute(almanac['Sunrise'].to_datetime(timezone=TZ)).strftime(HM_STR).format("{:5s}")
+    trise_str = nearest_minute(to_datetime(almanac['Sunrise'], timezone=TZ)).strftime(HM_STR).format("{:5s}")
 
     moon_rise = almanac['Moon Rise']
     moon_set = almanac['Moon Set']
 
     if moon_rise < almanac['Sunrise'] and moon_rise > almanac['Sunset']:
-        mr_str = nearest_minute(moon_rise.to_datetime(timezone=TZ)).strftime(HM_STR)
+        mr_str = nearest_minute(to_datetime(moon_rise, timezone=TZ)).strftime(HM_STR)
     else:
         mr_str = "     "
     if moon_set > almanac['Sunset'] and moon_set < almanac['Sunrise']:
-        ms_str = nearest_minute(moon_set.to_datetime(timezone=TZ)).strftime(HM_STR)
+        ms_str = nearest_minute(to_datetime(moon_set, timezone=TZ)).strftime(HM_STR)
     else:
         ms_str = "     "
 
