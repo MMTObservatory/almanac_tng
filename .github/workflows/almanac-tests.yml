@@ -21,9 +21,9 @@ jobs:
         python-ver: [14, 15]
         tox-env: [cov, alldeps, astropydev, astroplandev]
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
     - name: Set up python 3.${{ matrix.python-ver }} with tox environment ${{ matrix.tox-env }} on ${{ matrix.os }}
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
         python-version: 3.${{ matrix.python-ver }}
     - name: Install base dependencies
@@ -34,20 +34,20 @@ jobs:
       run: |
         tox -e py3${{ matrix.python-ver }}-${{ matrix.tox-env }}
     - name: Upload coverage to codecov
-      if: matrix.tox-env == 'cov' && matrix.python-ver == '8'
-      uses: codecov/codecov-action@v2
+      if: matrix.tox-env == 'cov' && matrix.python-ver == 14
+      uses: codecov/codecov-action@v7
       with:
         token: ${{ secrets.CODECOV }}
-        file: ./coverage.xml
+        files: ./coverage.xml
         fail_ci_if_error: true
 
   doc_test:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
     - name: Set up Python to build docs with sphinx
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
         python-version: "3.14"
     - name: Install base dependencies
@@ -63,9 +63,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
     - name: Set up Python to run almanac generation script
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
         python-version: "3.14"
     - name: Install base dependencies
@@ -84,7 +84,7 @@ jobs:
         gs -q -dSAFER -sBATCH -dNOPAUSE -sDEVICE=pdfwrite -sOutputFile=almanac.pdf \
           -dAutoRotatePages=/None -c "<</Orientation 3>> setpagedevice" -f almanac.ps
     - name: Upload generated almanac PDF
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: latest-almanac
         path: almanac.pdf
@@ -93,9 +93,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
     - name: Python codestyle check
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
         python-version: "3.14"
     - name: Install base dependencies
