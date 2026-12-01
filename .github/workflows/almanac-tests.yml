@@ -18,7 +18,7 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest]
-        python-ver: [14]
+        python-ver: [14, 15]
         tox-env: [cov, alldeps, astropydev, astroplandev]
     steps:
     - uses: actions/checkout@v3
