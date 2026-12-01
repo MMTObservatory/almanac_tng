@@ -10,12 +10,19 @@ jobs:
   build:
     name: Upload Released Almanac
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
     - id: get_version
-      uses: dhkatz/get-version-action@v3.0.0
-    - uses: actions/checkout@v3
+      name: Parse version components from tag
+      run: |
+        IFS=. read -r major minor patch <<< "${GITHUB_REF_NAME#v}"
+        echo "major=$major" >> "$GITHUB_OUTPUT"
+        echo "minor=$minor" >> "$GITHUB_OUTPUT"
+        echo "patch=$patch" >> "$GITHUB_OUTPUT"
+    - uses: actions/checkout@v7
     - name: Set up Python to run almanac generation script
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
         python-version: "3.14"
     - name: Install base dependencies
@@ -35,7 +42,7 @@ jobs:
           -dAutoRotatePages=/None -c "<</Orientation 3>> setpagedevice" -f almanac.ps
 
     - name: Create Release
-      uses: softprops/action-gh-release@v2
+      uses: softprops/action-gh-release@v3
       with:
         name: Release ${{ steps.get_version.outputs.major }}, v${{ steps.get_version.outputs.minor }}.${{ steps.get_version.outputs.patch }}
         files: ./almanac_${{ steps.get_version.outputs.major }}.pdf

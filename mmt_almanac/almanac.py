@@ -2,11 +2,12 @@
 # coding=utf-8
 
 import datetime
-import pytz
+from zoneinfo import ZoneInfo
 
 from functools import partial
 import multiprocessing as mp
 
+import numpy as np
 import pandas as pd
 
 import astroplan
@@ -15,13 +16,14 @@ import astropy.units as u
 
 from astropy.coordinates import EarthLocation
 from astropy.time import Time
+from astropy.utils.masked import Masked
 
 from skyfield import api
 from skyfield import almanac
 
 SKYFIELD_TS = api.load.timescale()
 SKYFIELD_EPHEM = api.load('de421.bsp')
-TZ = pytz.timezone("America/Phoenix")
+TZ = ZoneInfo("America/Phoenix")
 
 # This value bakes in an assumed average amount of atmospheric refraction. Use for consistency with USNO rise/set calculations.
 USNO_HORIZON = -(5/6) * u.deg
@@ -34,6 +36,19 @@ HORIZONS = {
 
 MMT_LOCATION = EarthLocation.from_geodetic("-110:53:04.4", "31:41:19.6", 2600 * u.m)
 MMT = astroplan.Observer(name="MMTO", location=MMT_LOCATION, timezone="US/Arizona", pressure=0*u.mbar)
+
+
+def to_datetime(time, timezone=None):
+    """
+    Convert a scalar `~astropy.time.Time` to a `datetime.datetime`, unwrapping the
+    masked 0-d array that newer astropy returns for masked times (as produced by astroplan).
+    """
+    dt = time.to_datetime(timezone=timezone)
+    if isinstance(dt, Masked):
+        dt = dt.unmasked
+    if isinstance(dt, np.ndarray):
+        dt = dt.item()
+    return dt
 
 
 def calc_newmoons(time=Time.now(), nmonths=2):
@@ -91,10 +106,10 @@ def nightly_almanac(time=Time.now(), newmoons=None, n_grid_points=150):
 
     alm_dict['Moon Illumination'] = MMT.moon_illumination(midnight)
 
-    newmoon_diff = midnight.to_datetime(timezone=pytz.utc) - newmoons.utc_datetime()
+    newmoon_diff = midnight.to_datetime(timezone=datetime.timezone.utc) - newmoons.utc_datetime()
     nearest = abs(newmoon_diff).argmin()
     alm_dict['Moon Age'] = newmoon_diff[nearest].total_seconds()/86400
-    night_length = alm_dict['Morn 12 Deg'].to_datetime() - alm_dict['Eve 12 Deg'].to_datetime()
+    night_length = to_datetime(alm_dict['Morn 12 Deg']) - to_datetime(alm_dict['Eve 12 Deg'])
     alm_dict['Night Length'] = night_length.total_seconds()/3600
 
     return alm_dict

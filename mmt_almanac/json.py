@@ -3,7 +3,7 @@
 
 import json
 
-from .almanac import nightly_almanac, TZ
+from .almanac import nightly_almanac, to_datetime, TZ
 from .ascii import HM_STR
 
 DB_TIMES_MAP = {
@@ -40,8 +40,8 @@ def json_night(almanac=nightly_almanac(), pretty=False):
     # and if they're up, use next set time, but if they're down, use previous. keep the keys the
     # same here, though, for API compatibility elsewhere.
     for k, i in DB_TIMES_MAP.items():
-        jdict[k] = almanac[i].to_datetime(timezone=TZ).strftime(HM_STR)
-        jdict[k + "_timestamp"] = almanac[i].to_datetime(timezone=TZ).strftime("%s")
+        jdict[k] = to_datetime(almanac[i], timezone=TZ).strftime(HM_STR)
+        jdict[k + "_timestamp"] = to_datetime(almanac[i], timezone=TZ).strftime("%s")
 
     for k, i in MISC_KEY_MAP.items():
         jdict[k] = almanac[i]
